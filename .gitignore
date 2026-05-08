@@ -1,0 +1,23 @@
+# Environment
+.env
+*.env
+
+# Uploads — real invoice files and master Excel, never commit
+uploads/master/
+uploads/pdfs/
+uploads/results/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Test output
+test_output.xlsx
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reconciliador de Facturas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <div class="header-brand">
+        <p class="header-eyebrow">Herramienta interna</p>
+        <h1 class="header-wordmark">Conciliación de Facturas <span>— MVP</span></h1>
+      </div>
+      <p class="header-meta" aria-hidden="true">
+        Conciliación contable automatizada<br>con inteligencia artificial
+      </p>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main" role="main">
+
+    <!-- Upload section -->
+    <section class="card" id="upload-section" aria-label="Carga de archivos">
+      <p class="eyebrow" aria-hidden="true">Paso 01</p>
+      <h2 class="card-title">Cargue los archivos</h2>
+      <p class="card-desc">
+        Seleccioná el archivo maestro Excel y la carpeta con las facturas en PDF.
+        El sistema comparará cada factura campo a campo contra el registro contable.
+      </p>
+
+      <input type="file" id="master-input" accept=".xlsx,.csv" hidden aria-label="Seleccionar archivo maestro">
+      <input type="file" id="pdf-input" multiple webkitdirectory hidden aria-label="Seleccionar carpeta de facturas PDF">
+
+      <div class="upload-grid" role="group" aria-label="Selección de archivos">
+
+        <!-- Master file -->
+        <label class="upload-box" id="box-master" for="master-input" tabindex="0">
+          <button class="upload-box__clear" type="button" aria-label="Quitar archivo maestro" onclick="clearMaster(event)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <svg class="upload-box__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+          <span class="upload-box__label">Archivo Maestro</span>
+          <span class="upload-box__hint">Excel (.xlsx) o CSV con el registro contable</span>
+          <span class="upload-box__cta">
+            Seleccionar archivo
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </span>
+          <span class="upload-box__filename" id="master-name" aria-live="polite">Ningún archivo seleccionado</span>
+        </label>
+
+        <!-- PDF folder -->
+        <label class="upload-box" id="box-pdfs" for="pdf-input" tabindex="0">
+          <button class="upload-box__clear" type="button" aria-label="Quitar carpeta de PDFs" onclick="clearPdfs(event)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <svg class="upload-box__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="upload-box__label">Facturas PDF</span>
+          <span class="upload-box__hint">Seleccioná la carpeta que contiene los PDFs</span>
+          <span class="upload-box__cta">
+            Seleccionar carpeta
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </span>
+          <span class="upload-box__filename" id="pdf-name" aria-live="polite">Ninguna carpeta seleccionada</span>
+        </label>
+
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="run-btn" disabled onclick="startReconciliation()" aria-label="Iniciar reconciliación de facturas">
+          Iniciar conciliación
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Progress section -->
+    <section class="card hidden" id="progress-section" aria-label="Progreso del procesamiento" aria-live="polite">
+      <p class="eyebrow" aria-hidden="true">Procesando</p>
+      <h2 class="card-title">Analizando facturas…</h2>
+      <p class="progress-message" id="progress-message" role="status">Iniciando…</p>
+      <div class="progress-track" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100" id="progress-bar">
+        <div class="progress-fill indeterminate" id="progress-fill"></div>
+      </div>
+      <p class="progress-counter" id="progress-counter" aria-live="polite"></p>
+    </section>
+
+    <!-- Result section -->
+    <section class="card hidden" id="result-section" aria-label="Resultado de la reconciliación">
+      <div class="result-status">
+        <span class="result-status__dot" aria-hidden="true"></span>
+        <span class="result-status__label">Completado</span>
+      </div>
+      <h2 class="card-title">Reconciliación finalizada</h2>
+      <p class="result-summary" id="result-summary"></p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="/download" download aria-label="Descargar reporte Excel con los resultados">
+          Descargar reporte
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </a>
+        <button class="btn btn-outline" onclick="resetUI()">
+          Nueva reconciliación
+        </button>
+      </div>
+    </section>
+
+    <!-- Error section -->
+    <section class="card hidden" id="error-section" aria-label="Error en el procesamiento" role="alert">
+      <div class="error-status">
+        <span class="error-status__dot" aria-hidden="true"></span>
+        <span class="error-status__label">Error</span>
+      </div>
+      <h2 class="card-title">No se pudo completar</h2>
+      <p class="error-body" id="error-message"></p>
+      <div class="action-row">
+        <button class="btn btn-outline" onclick="resetUI()">Reintentar</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <p>Uso interno · Conciliación contable automatizada con IA</p>
+  </footer>
+
+</div>
+
+<script>
+  const masterInput = document.getElementById('master-input');
+  const pdfInput    = document.getElementById('pdf-input');
+  const runBtn      = document.getElementById('run-btn');
+
+  masterInput.addEventListener('change', () => {
+    const file = masterInput.files[0];
+    document.getElementById('master-name').textContent = file ? file.name : 'Ningún archivo seleccionado';
+    document.getElementById('box-master').classList.toggle('upload-box--selected', !!file);
+    updateRunBtn();
+  });
+
+  pdfInput.addEventListener('change', () => {
+    const pdfs = Array.from(pdfInput.files).filter(f => f.name.toLowerCase().endsWith('.pdf'));
+    document.getElementById('pdf-name').textContent =
+      pdfs.length > 0 ? `${pdfs.length} archivo${pdfs.length !== 1 ? 's' : ''} PDF` : 'Ninguna carpeta seleccionada';
+    document.getElementById('box-pdfs').classList.toggle('upload-box--selected', pdfs.length > 0);
+    updateRunBtn();
+  });
+
+  function clearMaster(e) {
+    e.stopPropagation();
+    masterInput.value = '';
+    document.getElementById('master-name').textContent = 'Ningún archivo seleccionado';
+    document.getElementById('box-master').classList.remove('upload-box--selected');
+    updateRunBtn();
+  }
+
+  function clearPdfs(e) {
+    e.stopPropagation();
+    pdfInput.value = '';
+    document.getElementById('pdf-name').textContent = 'Ninguna carpeta seleccionada';
+    document.getElementById('box-pdfs').classList.remove('upload-box--selected');
+    updateRunBtn();
+  }
+
+  function updateRunBtn() {
+    const hasMaster = masterInput.files.length > 0;
+    const hasPdfs   = Array.from(pdfInput.files).some(f => f.name.toLowerCase().endsWith('.pdf'));
+    runBtn.disabled = !(hasMaster && hasPdfs);
+  }
+
+  async function startReconciliation() {
+    runBtn.disabled = true;
+    hide('upload-section');
+    show('progress-section');
+    setProgress('Subiendo archivos…', null, 0, 0);
+
+    const formData = new FormData();
+    formData.append('master_file', masterInput.files[0]);
+    Array.from(pdfInput.files)
+      .filter(f => f.name.toLowerCase().endsWith('.pdf'))
+      .forEach(f => formData.append('pdf_files', f));
+
+    try {
+      const uploadRes  = await fetch('/upload', { method: 'POST', body: formData });
+      const uploadData = await uploadRes.json();
+      if (!uploadRes.ok) throw new Error(uploadData.error || 'Error al subir los archivos');
+
+      const runRes  = await fetch('/run', { method: 'POST' });
+      const runData = await runRes.json();
+      if (!runRes.ok) throw new Error(runData.error || 'Error al iniciar el proceso');
+
+      pollProgress();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  let _pollTimer = null;
+
+  function pollProgress() {
+    _pollTimer = setInterval(async () => {
+      try {
+        const res  = await fetch('/progress');
+        const data = await res.json();
+        const pct  = data.total > 0 ? Math.round((data.current / data.total) * 100) : null;
+        setProgress(data.message || data.step, pct, data.current, data.total);
+
+        if (data.step === 'done') {
+          clearInterval(_pollTimer);
+          showResult(data.message);
+        } else if (data.step === 'error') {
+          clearInterval(_pollTimer);
+          showError(data.message);
+        }
+      } catch (_) { /* network hiccup — keep polling */ }
+    }, 600);
+  }
+
+  function setProgress(message, pct, current, total) {
+    document.getElementById('progress-message').textContent = message || '';
+    const fill = document.getElementById('progress-fill');
+    const bar  = document.getElementById('progress-bar');
+
+    if (pct !== null && pct !== undefined && !isNaN(pct)) {
+      fill.classList.remove('indeterminate');
+      fill.style.width = Math.max(4, pct) + '%';
+      bar.setAttribute('aria-valuenow', pct);
+    } else {
+      fill.classList.add('indeterminate');
+      fill.style.width = '35%';
+    }
+
+    const counter = document.getElementById('progress-counter');
+    counter.textContent = (current && total) ? `${current} / ${total}` : '';
+  }
+
+  function showResult(summary) {
+    hide('progress-section');
+    show('result-section');
+    document.getElementById('result-summary').textContent = summary || 'El reporte está listo para descargar.';
+  }
+
+  function showError(msg) {
+    hide('progress-section');
+    show('error-section');
+    document.getElementById('error-message').textContent = msg || 'Error desconocido. Revisá los archivos e intentá nuevamente.';
+  }
+
+  function resetUI() {
+    hide('progress-section');
+    hide('result-section');
+    hide('error-section');
+    show('upload-section');
+    masterInput.value = '';
+    pdfInput.value    = '';
+    document.getElementById('master-name').textContent = 'Ningún archivo seleccionado';
+    document.getElementById('pdf-name').textContent    = 'Ninguna carpeta seleccionada';
+    document.getElementById('box-master').classList.remove('upload-box--selected');
+    document.getElementById('box-pdfs').classList.remove('upload-box--selected');
+    runBtn.disabled = true;
+    if (_pollTimer) clearInterval(_pollTimer);
+  }
+
+  function show(id) { document.getElementById(id).classList.remove('hidden'); }
+  function hide(id) { document.getElementById(id).classList.add('hidden'); }
+</script>
+</body>
+</html>
